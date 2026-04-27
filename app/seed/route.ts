@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import postgres from 'postgres';
 import { invoices, customers, revenue, users } from '../lib/placeholder-data';
 
@@ -103,15 +103,18 @@ async function seedRevenue() {
 
 export async function GET() {
   try {
-    const result = await sql.begin((sql) => [
-      seedUsers(),
-      seedCustomers(),
-      seedInvoices(),
-      seedRevenue(),
-    ]);
+    // 1. Ejecutamos las funciones una por una sin el sql.begin para evitar bloqueos
+    await seedUsers();
+    await seedCustomers();
+    await seedInvoices();
+    await seedRevenue();
 
     return Response.json({ message: 'Database seeded successfully' });
-  } catch (error) {
-    return Response.json({ error }, { status: 500 });
+  } catch (error: any) {
+    // 2. Imprimimos el error real en tu terminal de VS Code
+    console.error("ERROR FATAL EN EL SEED:", error);
+    
+    // 3. Mandamos el texto del error al navegador para que lo podamos leer
+    return Response.json({ error: error.message || 'Error desconocido' }, { status: 500 });
   }
 }

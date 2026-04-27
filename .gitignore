@@ -9,3 +9,6 @@ node_modules/
 # entorno
 .env
 .env.local
+.env.example
+.vercel
+.env*.local
